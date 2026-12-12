@@ -10,6 +10,7 @@ import { ToastMsg } from "../../../notifications/Notifications";
 import ServicePermissionButton from "./components/ExternalServiceButton";
 import LFMMusicServicePermissions from "./components/LFMMusicServicePermissions";
 import BandcampConnection from "./components/BandcampConnection";
+import SubsonicConnection from "./components/SubsonicConnection";
 import MusicServiceCard from "./components/MusicServiceCard";
 
 import {
@@ -34,6 +35,7 @@ type MusicServicesLoaderData = {
   current_funkwhale_permission: string;
   current_navidrome_permissions: string;
   current_bandcamp_permissions?: string;
+  current_subsonic_permissions?: string;
   current_lastfm_settings?: {
     external_user_id?: string;
     latest_listened_at?: string;
@@ -938,6 +940,10 @@ export default function MusicServices() {
 
         <BandcampConnection
           connected={loaderData.current_bandcamp_permissions === "listen"}
+          userHasEmail={userHasEmail}
+        />
+        <SubsonicConnection
+          connected={loaderData.current_subsonic_permissions === "listen"}
           userHasEmail={userHasEmail}
         />
         <MusicServiceCard

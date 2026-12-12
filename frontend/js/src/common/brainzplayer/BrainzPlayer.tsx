@@ -36,6 +36,7 @@ import FunkwhalePlayer from "./FunkwhalePlayer";
 import type SubsonicPlayer from "./SubsonicPlayer";
 import NavidromePlayer from "./NavidromePlayer";
 import BandcampPlayer from "./BandcampPlayer";
+import SubsonicServerPlayer from "./SubsonicServerPlayer";
 import {
   DataSourceKey,
   defaultDataSourcesPriority,
@@ -152,6 +153,9 @@ function isListenFromDatasource(
   if (datasource instanceof BandcampPlayer) {
     return BandcampPlayer.isListenFromThisService(listen);
   }
+  if (datasource instanceof SubsonicServerPlayer) {
+    return SubsonicServerPlayer.isListenFromThisService(listen);
+  }
   if (datasource instanceof NavidromePlayer) {
     return NavidromePlayer.isListenFromThisService(listen);
   }
@@ -174,6 +178,7 @@ export default function BrainzPlayer() {
     funkwhaleAuth,
     navidromeAuth,
     bandcampAuth,
+    subsonicAuth,
     userPreferences,
   } = globalAppContext;
 
@@ -308,6 +313,7 @@ export default function BrainzPlayer() {
     funkwhaleEnabled = true,
     navidromeEnabled = true,
     bandcampEnabled = true,
+    subsonicEnabled = true,
     soundcloudEnabled = true,
     youtubeEnabled = true,
     internetArchiveEnabled = true,
@@ -326,6 +332,8 @@ export default function BrainzPlayer() {
       navidromeEnabled === false &&
       (bandcampEnabled === false ||
         !BandcampPlayer.hasPermissions(bandcampAuth)) &&
+      (subsonicEnabled === false ||
+        !SubsonicServerPlayer.hasPermissions(subsonicAuth)) &&
       appleMusicEnabled === false);
 
   const enabledDataSources = [
@@ -342,6 +350,9 @@ export default function BrainzPlayer() {
     bandcampEnabled &&
       BandcampPlayer.hasPermissions(bandcampAuth) &&
       "bandcamp",
+    subsonicEnabled &&
+      SubsonicServerPlayer.hasPermissions(subsonicAuth) &&
+      "subsonic",
     soundcloudEnabled &&
       SoundcloudPlayer.hasPermissions(soundcloudAuth) &&
       "soundcloud",
@@ -366,6 +377,7 @@ export default function BrainzPlayer() {
   const funkwhalePlayerRef = React.useRef<FunkwhalePlayer>(null);
   const navidromePlayerRef = React.useRef<NavidromePlayer>(null);
   const bandcampPlayerRef = React.useRef<BandcampPlayer>(null);
+  const subsonicPlayerRef = React.useRef<SubsonicServerPlayer>(null);
   const dataSourceRefs: Array<React.RefObject<
     DataSourceTypes
   >> = React.useMemo(() => {
@@ -392,6 +404,9 @@ export default function BrainzPlayer() {
           break;
         case "bandcamp":
           dataSources.push(bandcampPlayerRef);
+          break;
+        case "subsonic":
+          dataSources.push(subsonicPlayerRef);
           break;
         case "navidrome":
           dataSources.push(navidromePlayerRef);
@@ -1121,6 +1136,12 @@ export default function BrainzPlayer() {
       invalidateDataSource(bandcampPlayerRef.current);
     }
     if (
+      !SubsonicServerPlayer.hasPermissions(subsonicAuth) &&
+      subsonicPlayerRef?.current
+    ) {
+      invalidateDataSource(subsonicPlayerRef.current);
+    }
+    if (
       !AppleMusicPlayer.hasPermissions(appleAuth) &&
       appleMusicPlayerRef?.current
     ) {
@@ -1143,6 +1164,7 @@ export default function BrainzPlayer() {
     soundcloudAuth,
     navidromeAuth,
     bandcampAuth,
+    subsonicAuth,
     appleAuth,
     funkwhaleAuth,
   ]);
@@ -1302,6 +1324,24 @@ export default function BrainzPlayer() {
                   volume={volume}
                   onInvalidateDataSource={invalidateDataSource}
                   ref={bandcampPlayerRef}
+                  playerPaused={playerPaused}
+                  onPlayerPausedChange={playerPauseChange}
+                  onProgressChange={progressChange}
+                  onDurationChange={durationChange}
+                  onTrackInfoChange={throttledTrackInfoChange}
+                  onTrackEnd={playNextTrack}
+                  onTrackNotFound={failedToPlayTrack}
+                  handleError={handleError}
+                  handleWarning={handleWarning}
+                  handleSuccess={handleSuccess}
+                />
+              )}
+            {subsonicEnabled !== false &&
+              SubsonicServerPlayer.hasPermissions(subsonicAuth) && (
+                <SubsonicServerPlayer
+                  volume={volume}
+                  onInvalidateDataSource={invalidateDataSource}
+                  ref={subsonicPlayerRef}
                   playerPaused={playerPaused}
                   onPlayerPausedChange={playerPauseChange}
                   onProgressChange={progressChange}

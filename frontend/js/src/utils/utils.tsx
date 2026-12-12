@@ -382,7 +382,19 @@ const performNavidromeSearch = async (
     throw new Error("Server returned non-JSON response");
   }
 
-  const searchResult = data["subsonic-response"]?.searchResult3;
+  const subsonicResponse = data["subsonic-response"];
+  if (subsonicResponse?.status === "failed") {
+    // Subsonic servers report errors with HTTP 200 and an error code.
+    const error = new Error(
+      subsonicResponse.error?.message || "The server returned an error"
+    );
+    if ([40, 41, 44].includes(subsonicResponse.error?.code)) {
+      (error as any).status = 401;
+    }
+    throw error;
+  }
+
+  const searchResult = subsonicResponse?.searchResult3;
   if (searchResult?.song && searchResult.song.length > 0) {
     return searchResult.song[0];
   }
@@ -450,7 +462,7 @@ const searchForNavidromeTrack = async (
     ) {
       throw error;
     }
-    const newError = new Error(`Navidrome search failed: ${error.message}`);
+    const newError = new Error(`Search failed: ${error.message}`);
     (newError as any).status = error.status || 500;
     throw newError;
   }
@@ -839,6 +851,7 @@ type GlobalAppProps = {
   funkwhale?: FunkwhaleUser;
   navidrome?: NavidromeUser;
   bandcamp?: import("./bandcamp").BandcampUser;
+  subsonic?: SubsonicUser;
   user_preferences?: UserPreferences;
   flair?: Flair;
 };
@@ -901,6 +914,7 @@ const getPageProps = async (): Promise<{
       funkwhale,
       navidrome,
       bandcamp,
+      subsonic,
       sentry_traces_sample_rate,
       sentry_dsn,
       user_preferences,
@@ -935,6 +949,7 @@ const getPageProps = async (): Promise<{
       funkwhaleAuth: funkwhale,
       navidromeAuth: navidrome,
       bandcampAuth: bandcamp ?? {},
+      subsonicAuth: subsonic,
       musicbrainzAuth: {
         ...musicbrainz,
         refreshMBToken: async function refreshMBToken() {

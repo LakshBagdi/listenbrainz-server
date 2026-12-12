@@ -773,6 +773,7 @@ declare type BrainzPlayerSettings = {
   funkwhaleEnabled : boolean;
   navidromeEnabled : boolean;
   bandcampEnabled?: boolean;
+  subsonicEnabled?: boolean;
   brainzplayerEnabled : boolean;
   notificationsEnabled : boolean;
   dataSourcesPriority : Array<
@@ -783,6 +784,7 @@ declare type BrainzPlayerSettings = {
     | "funkwhale"
     | "navidrome"
     | "bandcamp"
+    | "subsonic"
     | "internetArchive"
   >;
 };

@@ -8,7 +8,8 @@ from flask_login import current_user
 from listenbrainz.webserver import db_conn, meb_conn
 from listenbrainz.webserver.views.views_utils import get_current_spotify_user, get_current_youtube_user, \
     get_current_critiquebrainz_user, get_current_musicbrainz_user, get_current_soundcloud_user, get_current_apple_music_user, \
-    get_current_funkwhale_user, get_current_navidrome_user, get_current_bandcamp_user
+    get_current_funkwhale_user, get_current_navidrome_user, get_current_bandcamp_user, \
+    get_current_subsonic_user
 import listenbrainz.db.donation as db_donation
 from listenbrainz.db.global_props import get_global_props_data
 
@@ -120,6 +121,7 @@ def get_global_props():
         "funkwhale": get_current_funkwhale_user(data),
         "navidrome": get_current_navidrome_user(data),
         "bandcamp": get_current_bandcamp_user(data),
+        "subsonic": get_current_subsonic_user(data),
         "sentry_traces_sample_rate": sentry_config.get("traces_sample_rate", 0.0),
     }
 

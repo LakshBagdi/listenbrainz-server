@@ -12,8 +12,9 @@ import { Link } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { toast } from "react-toastify";
 import { ReactSortable } from "react-sortablejs";
-import { faGripLines } from "@fortawesome/free-solid-svg-icons";
+import { faGripLines, faServer } from "@fortawesome/free-solid-svg-icons";
 import { hasBandcampCredentials } from "../../utils/bandcamp";
+import { hasSubsonicCredentials } from "../../utils/subsonic";
 import Switch from "../../components/Switch";
 import Tooltip from "../../components/Tooltip";
 import GlobalAppContext from "../../utils/GlobalAppContext";
@@ -70,6 +71,11 @@ export const dataSourcesInfo = {
     icon: faNavidrome,
     color: "#0084ff",
   },
+  subsonic: {
+    name: "Subsonic",
+    icon: faServer,
+    color: "#f39c12",
+  },
 } as const;
 
 export type DataSourceKey = keyof typeof dataSourcesInfo;
@@ -82,6 +88,7 @@ export const defaultDataSourcesPriority = [
   "funkwhale",
   "navidrome",
   "bandcamp",
+  "subsonic",
   "youtube",
   "internetArchive",
 ] as DataSourceKey[];
@@ -98,6 +105,7 @@ function BrainzPlayerSettings() {
     funkwhaleAuth,
     navidromeAuth,
     bandcampAuth,
+    subsonicAuth,
     APIService,
     currentUser,
     userPreferences,
@@ -125,6 +133,9 @@ function BrainzPlayerSettings() {
     navidromeEnabled:
       userPreferences?.brainzplayer?.navidromeEnabled ??
       Boolean(navidromeAuth?.instance_url),
+    subsonicEnabled:
+      userPreferences?.brainzplayer?.subsonicEnabled ??
+      hasSubsonicCredentials(subsonicAuth),
     brainzplayerEnabled:
       userPreferences?.brainzplayer?.brainzplayerEnabled ?? true,
     notificationsEnabled:
@@ -143,6 +154,7 @@ function BrainzPlayerSettings() {
     funkwhaleEnabled,
     navidromeEnabled,
     bandcampEnabled = false,
+    subsonicEnabled = false,
     brainzplayerEnabled,
     notificationsEnabled,
     dataSourcesPriority,
@@ -583,6 +595,58 @@ function BrainzPlayerSettings() {
             <small>
               Play music from your Bandcamp collection using Subsonic
               credentials.
+              <br />
+              Sign in on the{" "}
+              <Link to="/settings/music-services/details/">
+                &quot;connect services&quot; page
+              </Link>
+            </small>
+          </div>
+        </Tooltip>
+        <Tooltip
+          id="login-first"
+          delay={{ show: 0, hide: 500 }}
+          trigger={getLoginFirstTooltipTrigger(
+            subsonicEnabled || hasSubsonicCredentials(subsonicAuth)
+          )}
+          tooltip={loginFirstTooltip}
+        >
+          <div className="mb-4">
+            <Switch
+              id="enable-subsonic"
+              value="subsonic"
+              disabled={
+                !subsonicEnabled && !hasSubsonicCredentials(subsonicAuth)
+              }
+              checked={subsonicEnabled}
+              onChange={() =>
+                updateSettings((prev) => ({
+                  ...prev,
+                  subsonicEnabled: !prev.subsonicEnabled,
+                }))
+              }
+              switchLabel={
+                <span
+                  className={`text-brand ${
+                    !subsonicEnabled ? "text-muted" : ""
+                  }`}
+                >
+                  <span>
+                    <FontAwesomeIcon
+                      icon={faServer}
+                      color={
+                        subsonicEnabled ? dataSourcesInfo.subsonic.color : ""
+                      }
+                    />
+                  </span>
+                  <span>&nbsp;Subsonic</span>
+                </span>
+              }
+            />
+            <br />
+            <small>
+              Play music from your own Subsonic-compatible server, such as
+              gonic, Airsonic or Supysonic.
               <br />
               Sign in on the{" "}
               <Link to="/settings/music-services/details/">

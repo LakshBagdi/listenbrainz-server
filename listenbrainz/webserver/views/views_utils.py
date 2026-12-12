@@ -6,6 +6,7 @@ from listenbrainz.domain.bandcamp import BandcampService
 from listenbrainz.domain.funkwhale import FunkwhaleService
 from listenbrainz.domain.musicbrainz import get_musicbrainz_service_type
 from listenbrainz.domain.navidrome import NavidromeService
+from listenbrainz.domain.subsonic_server import SubsonicServerService
 
 # Each function below builds the props of one music service for an HTML page. data is the result of
 # listenbrainz.db.global_props.get_global_props_data for the logged-in user, or None if nobody is logged in.
@@ -116,3 +117,8 @@ def get_current_navidrome_user(data):
 def get_current_bandcamp_user(data):
     token = data and data["oauth_tokens"].get(ExternalServiceType.BANDCAMP.value)
     return BandcampService.auth_from_token(token)
+
+
+def get_current_subsonic_user(data):
+    token = data and data["oauth_tokens"].get(ExternalServiceType.SUBSONIC.value)
+    return SubsonicServerService.auth_from_token(token)

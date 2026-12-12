@@ -20,6 +20,7 @@ from listenbrainz.db.exceptions import DatabaseException
 from listenbrainz.db.missing_musicbrainz_data import get_user_missing_musicbrainz_data
 from listenbrainz.domain.apple import AppleService
 from listenbrainz.domain.bandcamp import BandcampService
+from listenbrainz.domain.subsonic_server import SubsonicServerService
 from listenbrainz.domain.critiquebrainz import CritiqueBrainzService, CRITIQUEBRAINZ_SCOPES
 from listenbrainz.domain import external_connect
 from listenbrainz.domain.external_service import ExternalService, ExternalServiceInvalidGrantError, ExternalServiceError, ExternalServiceAPIError
@@ -216,6 +217,8 @@ def _get_service_or_raise_404(name: str, include_mb=False, exclude_apple=False, 
         service = ExternalServiceType[name.upper()]
         if service == ExternalServiceType.BANDCAMP:
             raise NotFound("Bandcamp only supports playback connections.")
+        if service == ExternalServiceType.SUBSONIC:
+            raise NotFound("Subsonic servers only support playback connections.")
         if service == ExternalServiceType.SPOTIFY:
             return SpotifyService()
         elif service == ExternalServiceType.CRITIQUEBRAINZ:
@@ -294,6 +297,7 @@ def music_services_details():
         "funkwhale_host_urls": funkwhale_host_urls,
         "current_navidrome_permissions": current_navidrome_permissions,
         "current_bandcamp_permissions": "listen" if BandcampService().get_user(current_user.id) else "disable",
+        "current_subsonic_permissions": "listen" if SubsonicServerService().get_user(current_user.id) else "disable",
         "current_librefm_permissions": current_librefm_permissions,
     }
     if lastfm_user:
@@ -650,6 +654,23 @@ def music_services_connect(service_name: str):
         except ExternalServiceError as error:
             raise APIBadRequest(str(error)) from None
 
+    if service_name.lower() == "subsonic":
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            raise APIBadRequest("Expected an object with the server URL, username and password.")
+        host_url, username, password = data.get("host_url"), data.get("username"), data.get("password")
+        if not all(isinstance(value, str) and value.strip() for value in (host_url, username, password)):
+            raise APIBadRequest("Server URL, username and password are required.")
+        if any(len(value) > 1024 for value in (host_url, username, password)):
+            raise APIBadRequest("Server URL, username and password must each be at most 1024 characters.")
+        try:
+            auth = SubsonicServerService().connect_user(current_user.id, host_url, username, password)
+            return jsonify(auth)
+        except ExternalServiceAPIError as error:
+            raise APIServiceUnavailable(str(error)) from None
+        except ExternalServiceError as error:
+            raise APIBadRequest(str(error)) from None
+
     if service_name.lower() == "navidrome":
         data = request.get_json() or {}
         host_url = data.get("host_url")
@@ -757,6 +778,10 @@ def bandcamp_search():
 def music_services_disconnect(service_name: str):
     if service_name.lower() == 'bandcamp':
         BandcampService().remove_user(current_user.id)
+        return jsonify({})
+
+    if service_name.lower() == 'subsonic':
+        SubsonicServerService().remove_user(current_user.id)
         return jsonify({})
 
     if service_name.lower() == 'funkwhale':

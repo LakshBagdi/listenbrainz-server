@@ -14,6 +14,7 @@ export type GlobalAppContextT = {
   funkwhaleAuth?: FunkwhaleUser;
   navidromeAuth?: NavidromeUser;
   bandcampAuth?: BandcampUser;
+  subsonicAuth?: SubsonicUser;
   critiquebrainzAuth?: MetaBrainzProjectUser;
   appleAuth?: AppleMusicUser;
   musicbrainzAuth?: MetaBrainzProjectUser & {
@@ -36,6 +37,7 @@ export const defaultGlobalContext: GlobalAppContextT = {
   funkwhaleAuth: undefined,
   navidromeAuth: undefined,
   bandcampAuth: {},
+  subsonicAuth: undefined,
   appleAuth: {},
   critiquebrainzAuth: {},
   musicbrainzAuth: {

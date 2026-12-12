@@ -10,7 +10,8 @@ type ExternalServiceButtonProps = {
     | "librefm"
     | "funkwhale"
     | "navidrome"
-    | "bandcamp";
+    | "bandcamp"
+    | "subsonic";
   current: string;
   value: string;
   title: string;

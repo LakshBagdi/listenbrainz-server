@@ -1,6 +1,6 @@
-import { get as _get, isString } from "lodash";
 import { faNavidrome } from "../icons/faNavidrome";
 import { searchForNavidromeTrack } from "../../utils/utils";
+import isListenFromSubsonicServer from "../../utils/subsonic";
 import { dataSourcesInfo } from "../../settings/brainzplayer/BrainzPlayerSettings";
 import SubsonicPlayer from "./SubsonicPlayer";
 
@@ -9,11 +9,7 @@ export default class NavidromePlayer extends SubsonicPlayer {
     Boolean(user?.md5_auth_token && user?.instance_url);
 
   static isListenFromThisService(listen: Listen | JSPFTrack): boolean {
-    const service = _get(
-      listen,
-      "track_metadata.additional_info.music_service"
-    );
-    return isString(service) && service.toLowerCase().includes("navidrome");
+    return isListenFromSubsonicServer(listen, ["navidrome"]);
   }
 
   public name = "navidrome";
