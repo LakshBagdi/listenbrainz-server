@@ -24,6 +24,7 @@ Contents
    users/api-usage
    users/connect-music-services
    users/json
+   users/cover-art
    users/widgets
    users/clients
    users/api-compat
